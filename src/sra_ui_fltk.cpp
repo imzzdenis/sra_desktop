@@ -870,8 +870,6 @@ static void on_open_settings(Fl_Widget *, void *v) {
             synth_init(u->synth, u->cfg->audio_driver, u->cfg->audio_device,
                        u->cfg->audio_period_size, u->cfg->audio_periods,
                        u->cfg->wasapi_exclusive);
-            if (u->cfg->soundfont_path[0])
-                synth_load_sf_async(u->synth, u->cfg->soundfont_path);
             synth_set_reverb(u->synth, u->cfg->reverb_level, u->cfg->reverb_room);
             synth_set_chorus(u->synth, u->cfg->chorus_level);
 
@@ -887,6 +885,10 @@ static void on_open_settings(Fl_Widget *, void *v) {
                 engine_load_default_style(u->eng);
             } else if (prev_style[0]) {
                 engine_load_style_file(u->eng, prev_style);
+            }
+            if (u->cfg->soundfont_path[0]) {
+                u->last_sfont_id = -1;
+                synth_load_sf_async(u->synth, u->cfg->soundfont_path);
             }
         } else {
             synth_set_reverb(u->synth, u->cfg->reverb_level, u->cfg->reverb_room);

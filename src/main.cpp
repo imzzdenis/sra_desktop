@@ -38,15 +38,6 @@ int main(int argc, char **argv) {
                cfg.audio_period_size, cfg.audio_periods, cfg.wasapi_exclusive);
     synth_set_reverb(&synth, cfg.reverb_level, cfg.reverb_room);
     synth_set_chorus(&synth, cfg.chorus_level);
-    if (file_exists(cfg.soundfont_path)) {
-        synth_load_sf_async(&synth, cfg.soundfont_path);
-    } else if (file_exists("default.sf3")) {
-        snprintf(cfg.soundfont_path, sizeof(cfg.soundfont_path), "default.sf3");
-        synth_load_sf_async(&synth, "default.sf3");
-    } else if (file_exists("default.sf2")) {
-        snprintf(cfg.soundfont_path, sizeof(cfg.soundfont_path), "default.sf2");
-        synth_load_sf_async(&synth, "default.sf2");
-    }
 
     engine_init(&eng, &midi, &synth);
     engine_start(&eng, cfg.melody_channel, cfg.ctrl_offset, cfg.split_point);
@@ -61,6 +52,16 @@ int main(int argc, char **argv) {
     engine_get_status(&eng, &st);
     if (st.on_bass != cfg.on_bass) {
         engine_command(&eng, SRA_CMD_TOGGLE_ON_BASS);
+    }
+
+    if (file_exists(cfg.soundfont_path)) {
+        synth_load_sf_async(&synth, cfg.soundfont_path);
+    } else if (file_exists("default.sf3")) {
+        snprintf(cfg.soundfont_path, sizeof(cfg.soundfont_path), "default.sf3");
+        synth_load_sf_async(&synth, "default.sf3");
+    } else if (file_exists("default.sf2")) {
+        snprintf(cfg.soundfont_path, sizeof(cfg.soundfont_path), "default.sf2");
+        synth_load_sf_async(&synth, "default.sf2");
     }
 
     int ret = run_desktop_ui(&eng, &midi, &synth, &cfg, INI_NAME);
