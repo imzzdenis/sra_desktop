@@ -34,6 +34,7 @@ jobs:
         run: |
           mkdir -p dist/sra_desktop
           cp -r build/* dist/sra_desktop/
+          cp README.md README_C.md LICENSE dist/sra_desktop/
           ldd build/sra_desktop64.exe | awk '/\/ucrt64\/bin\// {print $3}' | xargs -I{} cp -n {} dist/sra_desktop/
 
       - name: Upload Windows 64-bit artifact
@@ -65,6 +66,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path dist32/sra_desktop | Out-Null
           Copy-Item -Recurse -Force build/* dist32/sra_desktop/
+          Copy-Item -Force README.md, README_C.md, LICENSE dist32/sra_desktop/
           Copy-Item -Force build32/Release/sra_desktop32.exe dist32/sra_desktop/
           Copy-Item -Force fluidsynth32/bin/*.dll dist32/sra_desktop/ -ErrorAction SilentlyContinue
 
