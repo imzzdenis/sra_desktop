@@ -30,11 +30,11 @@ jobs:
         run: |
           make -C src -j4
 
-      - name: Package into dist/sra directory
+      - name: Package into dist/sra_desktop directory
         run: |
-          mkdir -p dist/sra
-          cp -r build/* dist/sra/
-          ldd build/sra_desktop64.exe | awk '/\/ucrt64\/bin\// {print $3}' | xargs -I{} cp -n {} dist/sra/
+          mkdir -p dist/sra_desktop
+          cp -r build/* dist/sra_desktop/
+          ldd build/sra_desktop64.exe | awk '/\/ucrt64\/bin\// {print $3}' | xargs -I{} cp -n {} dist/sra_desktop/
 
       - name: Upload Windows 64-bit artifact
         uses: actions/upload-artifact@v4
