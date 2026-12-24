@@ -12,6 +12,10 @@ set(FLTK_BUILD_FLUID        OFF CACHE BOOL "" FORCE)
 set(FLTK_BUILD_FLTK_OPTIONS OFF CACHE BOOL "" FORCE)
 set(FLTK_OPTION_FILES       OFF CACHE BOOL "" FORCE)
 
+if(MSVC)
+    add_compile_options(/Oi-)
+endif()
+
 FetchContent_Declare(
     fltk
     URL https://github.com/fltk/fltk/archive/refs/tags/release-1.4.5.tar.gz
