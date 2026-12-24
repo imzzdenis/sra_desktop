@@ -1,4 +1,4 @@
-# SRA Desktop — ZZ_Denis @ NazoMusic
+# SRA Desktop — ZZ-Denis @ NazoMusic
 
 *繁體中文使用手冊請見 [README_C.md](README_C.md)。*
 

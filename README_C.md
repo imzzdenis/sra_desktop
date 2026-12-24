@@ -1,4 +1,4 @@
-# SRA Desktop — ZZ_Denis @ NazoMusic
+# SRA Desktop — ZZ-Denis @ NazoMusic
 
 *English manual: [README.md](README.md)*
 
