@@ -47,23 +47,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache vcpkg x86-windows packages
-        uses: actions/cache@v4
-        with:
-          path: C:\vcpkg\installed\x86-windows
-          key: vcpkg-x86-fluidsynth-v1
-
-      - name: Install 32-bit FluidSynth via vcpkg
-        shell: cmd
+      - name: Download FluidSynth 2.2.8 (winXP-x86)
+        shell: pwsh
         run: |
-          C:\vcpkg\vcpkg.exe install fluidsynth:x86-windows
+          Invoke-WebRequest -Uri "https://github.com/FluidSynth/fluidsynth/releases/download/v2.2.8/fluidsynth-2.2.8-winXP-x86.zip" -OutFile "fluidsynth32.zip"
+          Expand-Archive -Path "fluidsynth32.zip" -DestinationPath "fluidsynth32" -Force
 
       - name: Configure and build sra_desktop32.exe
         shell: pwsh
         run: |
-          cmake -B build32 -S src -A Win32 `
-            -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake `
-            -DVCPKG_TARGET_TRIPLET=x86-windows
+          $fsDir = (Resolve-Path "fluidsynth32").Path -replace '\\','/'
+          cmake -B build32 -S src -A Win32 -DFLUIDSYNTH_DIR="$fsDir"
           cmake --build build32 --config Release
 
       - name: Package into dist32/sra_desktop directory
@@ -72,8 +66,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist32/sra_desktop | Out-Null
           Copy-Item -Recurse -Force build/* dist32/sra_desktop/
           Copy-Item -Force build32/Release/sra_desktop32.exe dist32/sra_desktop/
-          Copy-Item -Force build32/Release/*.dll dist32/sra_desktop/ -ErrorAction SilentlyContinue
-          Copy-Item -Force C:/vcpkg/installed/x86-windows/bin/*.dll dist32/sra_desktop/ -ErrorAction SilentlyContinue
+          Copy-Item -Force fluidsynth32/bin/*.dll dist32/sra_desktop/ -ErrorAction SilentlyContinue
 
       - name: Upload Windows 32-bit artifact
         uses: actions/upload-artifact@v4

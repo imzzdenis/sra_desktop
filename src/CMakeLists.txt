@@ -1,8 +1,17 @@
 cmake_minimum_required(VERSION 3.15)
+if(POLICY CMP0091)
+    cmake_policy(SET CMP0091 NEW)
+endif()
 project(sra_desktop LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_CXX_STANDARD 11)
+
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+    add_compile_definitions(_WIN32_WINNT=0x0601 NTDDI_VERSION=0x06010000 _CRT_SECURE_NO_WARNINGS)
+    add_compile_options(/Oi-)
+endif()
 
 include(FetchContent)
 set(FLTK_BUILD_TEST         OFF CACHE BOOL "" FORCE)
@@ -12,17 +21,22 @@ set(FLTK_BUILD_FLUID        OFF CACHE BOOL "" FORCE)
 set(FLTK_BUILD_FLTK_OPTIONS OFF CACHE BOOL "" FORCE)
 set(FLTK_OPTION_FILES       OFF CACHE BOOL "" FORCE)
 
-if(MSVC)
-    add_compile_options(/Oi-)
-endif()
-
 FetchContent_Declare(
     fltk
     URL https://github.com/fltk/fltk/archive/refs/tags/release-1.4.5.tar.gz
 )
 FetchContent_MakeAvailable(fltk)
 
-find_package(FluidSynth CONFIG REQUIRED)
+set(FLUIDSYNTH_DIR "" CACHE PATH "Path to extracted FluidSynth 2.2.x winXP-x86")
+find_path(FLUIDSYNTH_INCLUDE_DIR fluidsynth.h
+    HINTS "${FLUIDSYNTH_DIR}/include"
+    REQUIRED
+)
+find_library(FLUIDSYNTH_LIBRARY
+    NAMES fluidsynth libfluidsynth libfluidsynth.dll.a
+    HINTS "${FLUIDSYNTH_DIR}/lib"
+    REQUIRED
+)
 
 add_library(sracore STATIC
     libsracore/sracore.c
@@ -45,17 +59,18 @@ add_executable(sra_desktop32 WIN32
     main.cpp
 )
 
-target_include_directories(sra_desktop32 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(sra_desktop32 PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${FLUIDSYNTH_INCLUDE_DIR}
+)
 target_link_libraries(sra_desktop32 PRIVATE
     sracore
     fltk::fltk
-    FluidSynth::libfluidsynth
+    ${FLUIDSYNTH_LIBRARY}
     winmm
 )
 
 if(MSVC)
-    target_compile_definitions(sracore PRIVATE _CRT_SECURE_NO_WARNINGS)
-    target_compile_definitions(sra_desktop32 PRIVATE _CRT_SECURE_NO_WARNINGS)
     set_target_properties(sra_desktop32 PROPERTIES
         LINK_FLAGS "/ENTRY:mainCRTStartup"
     )
