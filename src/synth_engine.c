@@ -214,7 +214,7 @@ int synth_load_sf(SynthEngine *se, const char *path) {
         se->sf_name[0] = '\0';
     }
 
-    id = fluid_synth_sfload(se->synth, path, 0);
+    id = fluid_synth_sfload(se->synth, path, 1);
     if (id == FLUID_FAILED) return -1;
 
     const char *bname = basename_of(path);
