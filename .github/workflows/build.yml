@@ -30,12 +30,12 @@ jobs:
         run: |
           make -C src -j4
 
-      - name: Package into dist/sra_desktop directory
+      - name: Package into dist/sra_desktop64 directory
         run: |
-          mkdir -p dist/sra_desktop
-          cp -r build/* dist/sra_desktop/
-          cp README.md README_C.md LICENSE dist/sra_desktop/
-          ldd build/sra_desktop64.exe | awk '/\/ucrt64\/bin\// {print $3}' | xargs -I{} cp -n {} dist/sra_desktop/
+          mkdir -p dist/sra_desktop64
+          cp -r build/* dist/sra_desktop64/
+          cp README.md README_C.md LICENSE dist/sra_desktop64/
+          ldd build/sra_desktop64.exe | awk '/\/ucrt64\/bin\// {print $3}' | xargs -I{} cp -n {} dist/sra_desktop64/
 
       - name: Upload Windows 64-bit artifact
         uses: actions/upload-artifact@v4
@@ -61,14 +61,14 @@ jobs:
           cmake -B build32 -S src -A Win32 -DFLUIDSYNTH_DIR="$fsDir"
           cmake --build build32 --config Release
 
-      - name: Package into dist32/sra_desktop directory
+      - name: Package into dist32/sra_desktop32 directory
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist32/sra_desktop | Out-Null
-          Copy-Item -Recurse -Force build/* dist32/sra_desktop/
-          Copy-Item -Force README.md, README_C.md, LICENSE dist32/sra_desktop/
-          Copy-Item -Force build32/Release/sra_desktop32.exe dist32/sra_desktop/
-          Copy-Item -Force fluidsynth32/bin/*.dll dist32/sra_desktop/ -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path dist32/sra_desktop32 | Out-Null
+          Copy-Item -Recurse -Force build/* dist32/sra_desktop32/
+          Copy-Item -Force README.md, README_C.md, LICENSE dist32/sra_desktop32/
+          Copy-Item -Force build32/Release/sra_desktop32.exe dist32/sra_desktop32/
+          Copy-Item -Force fluidsynth32/bin/*.dll dist32/sra_desktop32/ -ErrorAction SilentlyContinue
 
       - name: Upload Windows 32-bit artifact
         uses: actions/upload-artifact@v4
