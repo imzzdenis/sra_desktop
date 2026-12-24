@@ -4,7 +4,20 @@ project(sra_desktop LANGUAGES C CXX)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_CXX_STANDARD 11)
 
-find_package(FLTK CONFIG REQUIRED)
+include(FetchContent)
+set(FLTK_BUILD_TEST         OFF CACHE BOOL "" FORCE)
+set(FLTK_BUILD_EXAMPLES     OFF CACHE BOOL "" FORCE)
+set(FLTK_BUILD_GL           OFF CACHE BOOL "" FORCE)
+set(FLTK_BUILD_FLUID        OFF CACHE BOOL "" FORCE)
+set(FLTK_BUILD_FLTK_OPTIONS OFF CACHE BOOL "" FORCE)
+set(FLTK_OPTION_FILES       OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+    fltk
+    URL https://github.com/fltk/fltk/archive/refs/tags/release-1.4.5.tar.gz
+)
+FetchContent_MakeAvailable(fltk)
+
 find_package(FluidSynth CONFIG REQUIRED)
 
 add_library(sracore STATIC

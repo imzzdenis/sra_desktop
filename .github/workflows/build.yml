@@ -51,12 +51,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: C:\vcpkg\installed\x86-windows
-          key: vcpkg-x86-fltk-fluidsynth-v1
+          key: vcpkg-x86-fluidsynth-v1
 
-      - name: Install 32-bit FLTK and FluidSynth via vcpkg
+      - name: Install 32-bit FluidSynth via vcpkg
         shell: cmd
         run: |
-          C:\vcpkg\vcpkg.exe install fltk:x86-windows fluidsynth:x86-windows
+          C:\vcpkg\vcpkg.exe install fluidsynth:x86-windows
 
       - name: Configure and build sra_desktop32.exe
         shell: pwsh
