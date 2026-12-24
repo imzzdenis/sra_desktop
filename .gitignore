@@ -1,0 +1,15 @@
+# Compiled objects, dependency files, libraries
+*.o
+*.d
+*.a
+*.so
+*.dll
+*.exe
+
+# Built binaries & local runtime config
+build/sra_desktop
+build/*.exe
+build/sra_desktop.ini
+build/*.ini
+dist32/
+dist64/

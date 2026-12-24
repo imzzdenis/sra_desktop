@@ -1,0 +1,77 @@
+name: Build SRA Desktop
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-windows-64:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: mingw64
+          update: false
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-make
+            mingw-w64-x86_64-fltk
+            mingw-w64-x86_64-fluidsynth
+
+      - name: Build sra_desktop64.exe
+        run: |
+          make -C src -j4
+
+      - name: Bundle required 64-bit MinGW DLLs
+        run: |
+          mkdir -p dist64
+          cp build/sra_desktop64.exe dist64/
+          ldd build/sra_desktop64.exe | awk '/\/mingw64\/bin\// {print $3}' | xargs -I{} cp -n {} dist64/
+
+      - name: Upload Windows 64-bit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sra_desktop-win64
+          path: dist64/
+
+  build-windows-32:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: mingw32
+          update: false
+          install: >-
+            mingw-w64-i686-gcc
+            mingw-w64-i686-make
+            mingw-w64-i686-fltk
+            mingw-w64-i686-fluidsynth
+
+      - name: Build sra_desktop32.exe
+        run: |
+          make -C src BITS=32 -j4
+
+      - name: Bundle required 32-bit MinGW DLLs
+        run: |
+          mkdir -p dist32
+          cp build/sra_desktop32.exe dist32/
+          ldd build/sra_desktop32.exe | awk '/\/mingw32\/bin\// {print $3}' | xargs -I{} cp -n {} dist32/
+
+      - name: Upload Windows 32-bit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sra_desktop-win32
+          path: dist32/
