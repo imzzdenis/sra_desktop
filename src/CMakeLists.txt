@@ -8,7 +8,6 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_CXX_STANDARD 11)
 
 if(MSVC)
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
     add_compile_definitions(_WIN32_WINNT=0x0601 NTDDI_VERSION=0x06010000 _CRT_SECURE_NO_WARNINGS)
     add_compile_options(/Oi-)
 endif()
