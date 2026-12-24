@@ -30,14 +30,14 @@ jobs:
         run: |
           make -C src -j4
 
-      - name: Bundle required 64-bit UCRT DLLs
+      - name: Package into dist/sra directory
         run: |
-          mkdir -p dist64
-          cp build/sra_desktop64.exe dist64/
-          ldd build/sra_desktop64.exe | awk '/\/ucrt64\/bin\// {print $3}' | xargs -I{} cp -n {} dist64/
+          mkdir -p dist/sra
+          cp -r build/* dist/sra/
+          ldd build/sra_desktop64.exe | awk '/\/ucrt64\/bin\// {print $3}' | xargs -I{} cp -n {} dist/sra/
 
       - name: Upload Windows 64-bit artifact
         uses: actions/upload-artifact@v4
         with:
           name: sra_desktop-win64
-          path: dist64/
+          path: dist/
