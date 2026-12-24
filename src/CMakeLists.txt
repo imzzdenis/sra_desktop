@@ -32,7 +32,7 @@ find_path(FLUIDSYNTH_INCLUDE_DIR fluidsynth.h
     REQUIRED
 )
 find_library(FLUIDSYNTH_LIBRARY
-    NAMES fluidsynth libfluidsynth libfluidsynth.dll.a
+    NAMES fluidsynth.lib libfluidsynth.dll.a libfluidsynth fluidsynth
     HINTS "${FLUIDSYNTH_DIR}/lib"
     REQUIRED
 )
