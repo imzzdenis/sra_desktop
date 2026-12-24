@@ -178,6 +178,7 @@ struct UiCtx {
     char buf_custom_lbl[12][24];
     char pending_sf_save[512];
     int  waiting_sf_save;
+    int  last_sfont_id;
 };
 
 static Fl_Button *make_btn(const char *label, Fl_Color bg, Fl_Color fg = FL_WHITE, int sz = 12, bool repeat = false) {
@@ -1133,6 +1134,14 @@ static void refresh_timer_cb(void *v) {
         }
     }
 
+    if (!u->synth->sf_loading && u->synth->sfont_id >= 0 &&
+        u->synth->sfont_id != u->last_sfont_id) {
+        u->last_sfont_id = u->synth->sfont_id;
+        if (!st.playing) {
+            engine_command(u->eng, SRA_CMD_RESET);
+        }
+    }
+
     char sf_txt[300];
     if (u->synth->sf_loading) {
         snprintf(sf_txt, sizeof(sf_txt), "SF2: Loading...");
@@ -1539,6 +1548,7 @@ int run_desktop_ui(SraEngine *eng, MidiDevice *midi, SynthEngine *synth,
     u.synth    = synth;
     u.cfg      = cfg;
     u.ini_path = ini_path;
+    u.last_sfont_id = -1;
     u.chord_offset = cfg->chord_offset;
     u.nns_mode     = cfg->nns_mode;
 

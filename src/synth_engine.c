@@ -214,7 +214,7 @@ int synth_load_sf(SynthEngine *se, const char *path) {
         se->sf_name[0] = '\0';
     }
 
-    id = fluid_synth_sfload(se->synth, path, 1);
+    id = fluid_synth_sfload(se->synth, path, 0);
     if (id == FLUID_FAILED) return -1;
 
     const char *bname = basename_of(path);
@@ -277,7 +277,7 @@ int synth_load_sf_async(SynthEngine *se, const char *path) {
 
 void synth_feed_midi(SynthEngine *se, const unsigned char *msg, int len) {
     unsigned char status, type, ch;
-    if (!se || !se->synth || se->sfont_id < 0 || !msg || len <= 0) return;
+    if (!se || !se->synth || !msg || len <= 0) return;
 
     status = msg[0];
     if (status >= 0xF0) return; /* ignore MIDI Clock / SysEx */
