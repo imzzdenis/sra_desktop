@@ -26,7 +26,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(fltk)
 
-set(FLUIDSYNTH_DIR "" CACHE PATH "Path to extracted FluidSynth 2.2.x winXP-x86")
+set(FLUIDSYNTH_DIR "" CACHE PATH "Path to extracted FluidSynth 2.2.x")
 find_path(FLUIDSYNTH_INCLUDE_DIR fluidsynth.h
     HINTS "${FLUIDSYNTH_DIR}/include"
     REQUIRED
@@ -48,7 +48,13 @@ add_library(sracore STATIC
 )
 target_include_directories(sracore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/libsracore)
 
-add_executable(sra_desktop32 WIN32
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(SRA_TARGET_NAME sra_desktop64)
+else()
+    set(SRA_TARGET_NAME sra_desktop32)
+endif()
+
+add_executable(${SRA_TARGET_NAME} WIN32
     midi_msg.c
     sra_config.c
     synth_engine.c
@@ -58,11 +64,11 @@ add_executable(sra_desktop32 WIN32
     main.cpp
 )
 
-target_include_directories(sra_desktop32 PRIVATE
+target_include_directories(${SRA_TARGET_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${FLUIDSYNTH_INCLUDE_DIR}
 )
-target_link_libraries(sra_desktop32 PRIVATE
+target_link_libraries(${SRA_TARGET_NAME} PRIVATE
     sracore
     fltk::fltk
     ${FLUIDSYNTH_LIBRARY}
@@ -70,7 +76,7 @@ target_link_libraries(sra_desktop32 PRIVATE
 )
 
 if(MSVC)
-    set_target_properties(sra_desktop32 PROPERTIES
+    set_target_properties(${SRA_TARGET_NAME} PROPERTIES
         LINK_FLAGS "/ENTRY:mainCRTStartup"
     )
 endif()

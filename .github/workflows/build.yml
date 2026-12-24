@@ -10,32 +10,30 @@ on:
 jobs:
   build-windows-64:
     runs-on: windows-latest
-    defaults:
-      run:
-        shell: msys2 {0}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: ucrt64
-          update: true
-          install: >-
-            make
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-fltk
-            mingw-w64-ucrt-x86_64-fluidsynth
-
-      - name: Build sra_desktop64.exe
+      - name: Download FluidSynth 2.2.8 (win10-x64)
+        shell: pwsh
         run: |
-          make -C src -j4
+          Invoke-WebRequest -Uri "https://github.com/FluidSynth/fluidsynth/releases/download/v2.2.8/fluidsynth-2.2.8-win10-x64.zip" -OutFile "fluidsynth64.zip"
+          Expand-Archive -Path "fluidsynth64.zip" -DestinationPath "fluidsynth64" -Force
+
+      - name: Configure and build sra_desktop64.exe
+        shell: pwsh
+        run: |
+          $fsDir = (Resolve-Path "fluidsynth64").Path -replace '\\','/'
+          cmake -B build64 -S src -A x64 -DFLUIDSYNTH_DIR="$fsDir"
+          cmake --build build64 --config Release
 
       - name: Package into dist/sra_desktop64 directory
+        shell: pwsh
         run: |
-          mkdir -p dist/sra_desktop64
-          cp -r build/* dist/sra_desktop64/
-          cp README.md README_C.md LICENSE dist/sra_desktop64/
-          ldd build/sra_desktop64.exe | awk '/\/ucrt64\/bin\// {print $3}' | xargs -I{} cp -n {} dist/sra_desktop64/
+          New-Item -ItemType Directory -Force -Path dist/sra_desktop64 | Out-Null
+          Copy-Item -Recurse -Force build/* dist/sra_desktop64/
+          Copy-Item -Force README.md, README_C.md, LICENSE dist/sra_desktop64/
+          Copy-Item -Force build64/Release/sra_desktop64.exe dist/sra_desktop64/
+          Copy-Item -Force fluidsynth64/bin/*.dll dist/sra_desktop64/ -ErrorAction SilentlyContinue
 
       - name: Upload Windows 64-bit artifact
         uses: actions/upload-artifact@v4
