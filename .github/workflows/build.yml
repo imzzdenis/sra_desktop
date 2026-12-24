@@ -41,3 +41,42 @@ jobs:
         with:
           name: sra_desktop-win64
           path: dist/
+
+  build-windows-32:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache vcpkg x86-windows packages
+        uses: actions/cache@v4
+        with:
+          path: C:\vcpkg\installed\x86-windows
+          key: vcpkg-x86-fltk-fluidsynth-v1
+
+      - name: Install 32-bit FLTK and FluidSynth via vcpkg
+        shell: cmd
+        run: |
+          C:\vcpkg\vcpkg.exe install fltk:x86-windows fluidsynth:x86-windows
+
+      - name: Configure and build sra_desktop32.exe
+        shell: pwsh
+        run: |
+          cmake -B build32 -S src -A Win32 `
+            -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake `
+            -DVCPKG_TARGET_TRIPLET=x86-windows
+          cmake --build build32 --config Release
+
+      - name: Package into dist32/sra_desktop directory
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist32/sra_desktop | Out-Null
+          Copy-Item -Recurse -Force build/* dist32/sra_desktop/
+          Copy-Item -Force build32/Release/sra_desktop32.exe dist32/sra_desktop/
+          Copy-Item -Force build32/Release/*.dll dist32/sra_desktop/ -ErrorAction SilentlyContinue
+          Copy-Item -Force C:/vcpkg/installed/x86-windows/bin/*.dll dist32/sra_desktop/ -ErrorAction SilentlyContinue
+
+      - name: Upload Windows 32-bit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sra_desktop-win32
+          path: dist32/
